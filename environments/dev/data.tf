@@ -54,6 +54,12 @@ resource "random_password" "db_password" {
   override_special = "!@#%&*-_=+"
 }
 
+resource "random_string" "suffix" {
+  length  = 5
+  special = false
+  upper   = false
+}
+
 data "http" "my_ip" {
   url = "https://api.ipify.org"
 }

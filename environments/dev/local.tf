@@ -104,7 +104,7 @@ locals {
   postgresql_flexible_server_config = {
     for key, value in var.postgresql_flexible_server :
     key => {
-      name                          = "${var.project}-${var.environment}-${value.name_suffix}"
+      name                          = "${var.project}-${var.environment}-${value.name_suffix}-${random_string.suffix.result}"
       resource_group_name           = module.resource_group.resource_group_output[value.rg_key].name
       location                      = module.resource_group.resource_group_output[value.rg_key].location
       version                       = value.version
@@ -129,7 +129,7 @@ locals {
       sku_name                  = v.sku_name
       resource_group_name       = module.resource_group.resource_group_output[v.rg_key].name
       location                  = module.resource_group.resource_group_output[v.rg_key].location
-      name                      = v.name
+      name                      = "${v.name}-${random_string.suffix.result}"
       public_network_access     = v.public_network_access
       app_type                  = v.app_type
       virtual_network_subnet_id = v.delegated_subnet_key != null ? module.hubspokenetwork.subnet_output[v.delegated_subnet_key].id : null
@@ -137,7 +137,7 @@ locals {
       startup_command           = v.startup_command
 
       app_settings = v.app_type == "node" ? {
-        "API_BASE_URL" = "https://nextops-be.azurewebsites.net"
+        "API_BASE_URL" = format("https://%s-%s.azurewebsites.net", var.webapp_config["backend_webapp"].name, random_string.suffix.result)
         "ENVIRONMENT"  = var.environment
         } : {
         "ENVIRONMENT" = var.environment

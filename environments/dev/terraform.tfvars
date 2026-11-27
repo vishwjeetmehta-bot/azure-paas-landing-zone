@@ -1,7 +1,7 @@
-project       = "nextops"
+project       = "vmpaas"
 environment   = "dev"
 location      = "centralindia"
-database_name = "nextops"
+database_name = "vmpaas"
 
 tags = {
   owner     = "infra team"
@@ -131,7 +131,7 @@ webapp_config = {
     asp_name              = "asp-linux-webapp-frontend"
     os_type               = "Linux"
     sku_name              = "B1"
-    name                  = "nextops-dashboard"
+    name                  = "vmpaas-dashboard-dev"
     public_network_access = true
     rg_key                = "rg1"
     app_type              = "node"
@@ -142,7 +142,7 @@ webapp_config = {
     asp_name              = "asp-linux-webapp-backend"
     os_type               = "linux"
     sku_name              = "B1"
-    name                  = "nextops-be"
+    name                  = "vmpaas-be-dev"
     public_network_access = true
     delegated_subnet_key  = "backend-subnet"
     rg_key                = "rg1"
