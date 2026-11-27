@@ -71,6 +71,24 @@ variable "virtual_machines_config" {
 
 }
 
+variable "use_existing_key_vault" {
+  description = "Set to true to read VM and DB credentials from an existing Azure Key Vault; false auto-generates strong credentials."
+  type        = bool
+  default     = false
+}
+
+variable "default_vm_username" {
+  description = "Fallback VM admin username when use_existing_key_vault is false."
+  type        = string
+  default     = "azureuser"
+}
+
+variable "default_db_username" {
+  description = "Fallback PostgreSQL admin username when use_existing_key_vault is false."
+  type        = string
+  default     = "psqladmin"
+}
+
 variable "key_vault_details" {
   description = "Details for the Key Vault"
   type = object({

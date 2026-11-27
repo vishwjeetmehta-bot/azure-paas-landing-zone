@@ -63,6 +63,11 @@ locals {
     }
   }
 
+  vm_username = var.use_existing_key_vault ? data.azurerm_key_vault_secret.vm_username[0].value : var.default_vm_username
+  vm_password = var.use_existing_key_vault ? try(data.azurerm_key_vault_secret.vm_password[0].value, null) : random_password.vm_password[0].result
+  db_username = var.use_existing_key_vault ? data.azurerm_key_vault_secret.db_username[0].value : var.default_db_username
+  db_password = var.use_existing_key_vault ? data.azurerm_key_vault_secret.db_password[0].value : random_password.db_password[0].result
+
   vm_name_prefix = "vm-${var.project}"
   virtual_machine_config = {
     for key, value in var.virtual_machines_config : key => {
@@ -71,9 +76,9 @@ locals {
       resource_group_name   = module.resource_group.resource_group_output[value.rg_key].name
       location              = var.location
       vm_size               = value.vm_size
-      admin_username        = data.azurerm_key_vault_secret.vm_username.value
+      admin_username        = local.vm_username
       authentication_method = value.authentication_method
-      admin_password        = lower(value.authentication_method) == "password" ? data.azurerm_key_vault_secret.vm_password[0].value : null
+      admin_password        = lower(value.authentication_method) == "password" ? local.vm_password : null
       public_key            = lower(value.authentication_method) == "ssh_key" ? data.azurerm_key_vault_secret.ssh_public_key[0].value : null
       subnet_id             = module.hubspokenetwork.subnet_output[value.subnet_key].id
       priority              = value.priority
@@ -106,8 +111,8 @@ locals {
       delegated_subnet_id           = module.hubspokenetwork.subnet_output[value.subnet_key].id
       private_dns_zone_id           = module.private_dns_zone[value.private_dns_zone_key].private_dns_zone_output.id
       public_network_access_enabled = value.public_network_access_enabled
-      administrator_login           = data.azurerm_key_vault_secret.db_username.value
-      administrator_password        = data.azurerm_key_vault_secret.db_password.value
+      administrator_login           = local.db_username
+      administrator_password        = local.db_password
       login_thru_this_pc            = value.login_thru_this_pc
       start_ip_address              = lower(value.login_thru_this_pc) == "yes" ? chomp(data.http.my_ip.response_body) : "0.0.0.0"
       end_ip_address                = lower(value.login_thru_this_pc) == "yes" ? chomp(data.http.my_ip.response_body) : "0.0.0.0"
@@ -138,8 +143,8 @@ locals {
         "ENVIRONMENT" = var.environment
         "DATABASE_URL" = format(
           "postgresql://%s:%s@%s:5432/%s",
-          data.azurerm_key_vault_secret.db_username.value,
-          urlencode(data.azurerm_key_vault_secret.db_password.value),
+          local.db_username,
+          urlencode(local.db_password),
           module.postgresql_flexible_server["psql-server"].psql_output.fqdn,
           var.database_name
         )
